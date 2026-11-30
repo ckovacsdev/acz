@@ -1,49 +1,45 @@
-/* ---------- Floating menu button + dropdown card (below desktop) ---------- */
-
 .menu-toggle {
   position: fixed;
   top: 1rem;
   right: var(--gutter);
-  z-index: 70;
+  z-index: 1000;
   display: grid;
   place-items: center;
   width: 2.75rem;
   height: 2.75rem;
   padding: 0;
-  border: 1.5px solid var(--pink);
+  border: 1px solid var(--menu-fg);
   border-radius: 50%;
-  background: rgb(0 0 0 / 0.6);
-  backdrop-filter: blur(8px);
-  color: var(--pink);
+  background: var(--menu-bg);
+  color: var(--menu-fg);
   cursor: pointer;
-  /* Quick, so the button never sits pink-on-pink while crossing into the About page. */
   transition:
     background-color 0.08s linear,
     border-color 0.08s linear,
-    color 0.08s linear;
+    color 0.08s linear,
+    opacity 0.15s ease;
 }
 
-.menu-toggle:hover,
-.menu-toggle[aria-expanded='true'] {
-  background: var(--pink);
-  color: #000;
+.menu-toggle,
+.menu-panel {
+  --menu-bg: #000;
+  --menu-fg: #fff;
 }
 
-.menu-toggle:is([data-surface='pink'], [data-surface='cream']) {
-  border-color: var(--ink-on-pink);
-  /* Solid, so the dotted roses (or cover art) never show through the button. */
-  background: var(--pink-bg);
-  color: var(--ink-on-pink);
+.menu-toggle[data-surface='pink'],
+.menu-panel[data-surface='pink'] {
+  --menu-bg: var(--pink-bg);
+  --menu-fg: var(--ink-on-pink);
 }
 
-.menu-toggle[data-surface='cream'] {
-  background: var(--cream);
+.menu-toggle[data-surface='cream'],
+.menu-panel[data-surface='cream'] {
+  --menu-bg: var(--cream);
+  --menu-fg: var(--ink-on-pink);
 }
 
-.menu-toggle:is([data-surface='pink'], [data-surface='cream']):hover,
-.menu-toggle:is([data-surface='pink'], [data-surface='cream'])[aria-expanded='true'] {
-  background: var(--ink-on-pink);
-  color: var(--pink-bg);
+.menu-toggle:hover {
+  opacity: 0.8;
 }
 
 .menu-toggle__bars {
@@ -83,7 +79,6 @@
   }
 }
 
-/* Dims the page slightly behind the card; tapping it closes the menu. */
 .menu-backdrop {
   position: fixed;
   inset: 0;
@@ -100,16 +95,15 @@
   top: 4rem;
   right: var(--gutter);
   z-index: 65;
-  width: min(17rem, 100vw - 2 * var(--gutter));
+  width: min(14rem, 100vw - 2 * var(--gutter));
   max-height: calc(100svh - 5rem);
   overflow-y: auto;
   padding: 0.5rem;
-  border: 1px solid var(--line);
+  border: 1px solid var(--menu-fg);
   border-radius: 1.25rem;
-  background: #0d0709;
-  box-shadow:
-    0 18px 40px rgb(0 0 0 / 0.6),
-    0 0 40px var(--glow);
+  background: var(--menu-bg);
+  color: var(--menu-fg);
+  box-shadow: 0 18px 40px rgb(0 0 0 / 0.45);
   transform-origin: top right;
 }
 
@@ -137,19 +131,18 @@
   list-style: none;
 }
 
-/* Same treatment as the desktop wheel: readable sans, near-white, current item in pink. */
 .menu-panel li a {
   display: block;
   padding: 0.7rem 0.9rem;
   border-radius: 0.8rem;
-  color: var(--text);
+  color: inherit;
   text-decoration: none;
   transition: background-color 0.15s ease;
 }
 
 .menu-panel li a:hover,
 .menu-panel li a:focus-visible {
-  background: rgb(236 92 154 / 0.1);
+  background: color-mix(in srgb, var(--menu-fg) 10%, transparent);
 }
 
 .menu-panel__label {
@@ -159,16 +152,11 @@
   line-height: 1.2;
 }
 
-.menu-panel__hint {
-  display: block;
-  margin-top: 0.15rem;
-  font-size: 0.875rem;
-  color: var(--text-soft);
-}
-
 .menu-panel li a[aria-current] .menu-panel__label {
   font-weight: 600;
-  color: var(--pink);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
 }
 
 @media (min-width: 1100px) {

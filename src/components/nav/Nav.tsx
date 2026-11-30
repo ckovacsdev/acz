@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { SECTIONS } from '../../sections'
+import { NAV_ITEMS, SECTIONS } from '../../sections'
 import { useActiveSection } from '../../hooks/useActiveSection'
 import { useSurfaceAt } from '../../hooks/useSurfaceAt'
 import { WheelNav } from '../wheel-nav/WheelNav'
@@ -8,18 +8,15 @@ import './Nav.css'
 const IDS = SECTIONS.map((s) => s.id)
 const WIDE = '(min-width: 1100px)'
 
-// Same items as the desktop wheel, each with a short hint underneath.
-const MENU_ITEMS = [{ id: 'top', label: 'Home', hint: 'back to the top' }, ...SECTIONS]
+const MENU_ITEMS = [{ id: 'top', label: 'Home' }, ...NAV_ITEMS]
 
 export function Nav() {
-  const active = useActiveSection(IDS) ?? 'top'
+  const section = useActiveSection(IDS)
+  const active = NAV_ITEMS.find((item) => item.covers.some((id) => id === section))?.id ?? 'top'
   const [open, setOpen] = useState(false)
   const toggleRef = useRef<HTMLButtonElement>(null)
-  // The button floats at the top of the screen; it turns black while over the pink About page.
   const toggleSurface = useSurfaceAt(0.05)
 
-  // While the menu card is open: Escape or scrolling closes it, and so does widening
-  // the window to the wheel layout.
   useEffect(() => {
     if (!open) return
     const onKey = (e: KeyboardEvent) => {
@@ -46,10 +43,8 @@ export function Nav() {
 
   return (
     <>
-      {/* Desktop: the section links on a wheel around the right edge. */}
       <WheelNav />
 
-      {/* Narrower screens: a floating button that drops down a small menu card. */}
       <button
         ref={toggleRef}
         type="button"
@@ -60,7 +55,6 @@ export function Nav() {
         aria-label={open ? 'Close menu' : 'Open menu'}
         onClick={() => setOpen((o) => !o)}
       >
-        {/* Three bars that fold into an X while the menu is open. */}
         <span className="menu-toggle__bars" aria-hidden="true">
           <span />
           <span />
@@ -68,10 +62,9 @@ export function Nav() {
         </span>
       </button>
 
-      {/* Tapping anywhere outside the card closes it. */}
       <div className="menu-backdrop" hidden={!open} onClick={close} aria-hidden="true" />
 
-      <nav id="menu-panel" className="menu-panel" aria-label="Main" hidden={!open}>
+      <nav id="menu-panel" className="menu-panel" data-surface={toggleSurface} aria-label="Main" hidden={!open}>
         <ul>
           {MENU_ITEMS.map((item) => (
             <li key={item.id}>
@@ -81,7 +74,6 @@ export function Nav() {
                 aria-current={active === item.id ? 'location' : undefined}
               >
                 <span className="menu-panel__label">{item.label}</span>
-                <span className="menu-panel__hint">{item.hint}</span>
               </a>
             </li>
           ))}
